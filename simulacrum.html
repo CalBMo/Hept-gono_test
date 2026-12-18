@@ -1,562 +1,586 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diary Log</title>
-    <style>
-        body {
-            font-family: "Courier New", Courier, monospace;
-            background-color: rgb(0, 0, 0);
-            color: #0f0;
-            margin: 0;
-            padding: 20px;
-        }
-        .header {
-            text-align: center;
-            font-size: 1.5em;
-            margin-bottom: 20px;
-            text-decoration: underline;
-        }
-        .entry {
-            margin-bottom: 20px;
-        }
-        .entry-title {
-            font-weight: bold;
-            color: #ff0;
-        }
-        .entry-content {
-            margin-left: 20px;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 0.9em;
-            color: #888;
-        }
-        .doc-link {
-            display: block;
-            margin: 12px 0 12px 20px;
-            color: #0f0;
-            text-decoration: underline;
-            cursor: pointer;
-        }
-        .doc-link:hover {
-            color: #ff0;
-        }
-        .init-btn {
-            display: inline-block;
-            margin: 0 auto 24px;
-            padding: 14px 32px;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 1.1em;
-            font-weight: bold;
-            letter-spacing: 0.12em;
-            color: #ff0;
-            background-color: #001100;
-            border: 2px solid #0f0;
-            text-decoration: none;
-            text-align: center;
-            cursor: pointer;
-            box-shadow:
-                0 0 12px rgba(0, 255, 0, 0.35),
-                inset 0 0 24px rgba(0, 255, 0, 0.06);
-            transition: color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, text-shadow 0.25s ease;
-            animation: init-pulse 2.8s ease-in-out infinite;
-        }
-        .init-btn::before {
-            content: "> ";
-            opacity: 0.75;
-        }
-        .init-btn:hover {
-            color: #0f0;
-            background-color: #002800;
-            animation: none;
-            text-shadow: 0 0 10px #0f0;
-            box-shadow:
-                0 0 22px rgba(0, 255, 0, 0.65),
-                inset 0 0 32px rgba(0, 255, 0, 0.12);
-        }
-        .init-btn-wrap {
-            text-align: center;
-            margin-bottom: 8px;
-        }
-        @keyframes init-pulse {
-            0%, 100% {
-                border-color: #0f0;
-                box-shadow:
-                    0 0 12px rgba(0, 255, 0, 0.35),
-                    inset 0 0 24px rgba(0, 255, 0, 0.06);
-            }
-            50% {
-                border-color: #ff0;
-                box-shadow:
-                    0 0 20px rgba(255, 255, 0, 0.45),
-                    inset 0 0 28px rgba(255, 255, 0, 0.08);
-            }
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diary Log</title>
 
-        html::after {
-            content: "";
-            position: fixed; /* Change to fixed to ensure it stays in place while scrolling */
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh; /* Ensure it always fills the viewport height */
-            background: repeating-linear-gradient(
-                0deg,
-                rgba(0, 184, 0, 0.15),
-                rgba(0, 0, 0, 0.15) 10px,
-                transparent 1px,
-                transparent 3px
-            );
-            background-size: cover; /* Ensures the gradient always fills the screen */
-            pointer-events: none;
-        }
+<!-- =====================================================================
+     SIMULACRUM SYSTEM / CCLL Recovery MEMORY SYSTEM
+     HOW TO EDIT THIS FILE
+       1. STYLES   : colors and fonts are the variables at the top of the <style> block.
+       2. CONTENT  : everything inside <div id="screen-content"> in the <body>.
+                     Each section is marked with a big comment banner.
+       3. NEW LOG  : copy a <details class="log-entry"> block (see LOG ARCHIVES).
+       4. NEW FAILED LOG : copy a <li class="log-failed"> line.
+       5. NEW DOCUMENT   : copy a <li> line inside DOCUMENT ARCHIVES.
+       The open/close behaviour uses the browser's built-in <details> tag,
+       so there is no JavaScript to maintain.
+     ===================================================================== -->
 
-    </style>
+<style>
+/* ======================= 1. COLOR + FONT VARIABLES ======================= */
+:root {
+    --phosphor:      #3fe05c;   /* main text */
+    --phosphor-dim:  #3f9a52;   /* rules, borders, secondary text */
+    --phosphor-glow: rgba(123, 216, 138, 0.45);
+    --amber:         #d6c25a;   /* titles and hover (original yellow) */
+    --alarm:         #cf5a45;   /* FAILED and warnings (original red) */
+    --maroon:        #7a2b2b;   /* closing rule of recovered logs */
+    --screen-black:  #050a06;
+    --bezel:         #8f8970;   /* faded beige plastic */
+    --bezel-dark:    #7f7a6b;
+    --bezel-shadow:  #33312a;
+    --font-terminal: "Cascadia Mono", Consolas, "Lucida Console", "Courier New", monospace;
+}
 
-    <script>
-         function toggleContent(titleElement) {
-            const content = titleElement.nextElementSibling;
-            if (content.style.display === "none") {
-                content.style.display = "block";
-            } else {
-                content.style.display = "none";
-            }
-            }
-    </script>
+/* ============================ 2. PAGE + MONITOR ============================ */
+* { box-sizing: border-box; }
 
+html { background: radial-gradient(ellipse at 50% 45%, #14201a 0, #090b09 70%); }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 3vh 2vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-terminal);
+    color: var(--phosphor);
+}
+
+/* The beige plastic case */
+#monitor {
+    width: 100%;
+    max-width: 1000px;
+    padding: 28px 28px 20px;
+    position: relative;
+    background:
+        radial-gradient(ellipse 180px 110px at 12% 88%, rgba(50,36,12,.55), transparent 70%),
+        radial-gradient(ellipse 240px 80px at 82% 8%, rgba(70,52,20,.5), transparent 70%),
+        radial-gradient(ellipse 100px 160px at 97% 60%, rgba(35,28,12,.55), transparent 70%),
+        radial-gradient(ellipse 60px 40px at 70% 94%, rgba(20,18,10,.45), transparent 70%),
+        radial-gradient(ellipse 40px 55px at 30% 95%, rgba(210,200,160,.18), transparent 70%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='120' height='120' filter='url(%23g)' opacity='.7'/></svg>"),
+        linear-gradient(180deg, #9a9379, var(--bezel) 60%, #6f6a55);
+    border: 2px solid var(--bezel-shadow);
+    border-radius: 10px 10px 6px 6px;
+    box-shadow: inset 0 0 0 3px #a8a28a, inset 0 -8px 18px rgba(0,0,0,.4), 0 0 60px rgba(63,224,92,.08), 0 18px 40px rgba(0,0,0,.8);
+}
+
+/* Scuffs and scratches on the plastic */
+#monitor::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        linear-gradient(103deg, transparent 31%, rgba(255,255,255,.22) 31.2%, transparent 31.5%),
+        linear-gradient(77deg, transparent 64%, rgba(0,0,0,.28) 64.1%, transparent 64.4%),
+        linear-gradient(112deg, transparent 88%, rgba(255,255,255,.18) 88.2%, transparent 88.5%),
+        linear-gradient(94deg, transparent 12%, rgba(0,0,0,.2) 12.1%, transparent 12.3%);
+}
+
+/* Recessed frame around the glass */
+#screen-frame {
+    padding: 10px;
+    background: #23221e;
+    border-radius: 6px;
+    box-shadow: inset 0 0 12px #000, 0 1px 0 #d2ccb8;
+}
+
+/* The glass: rounded corners fake the tube curvature */
+#screen {
+    position: relative;
+    height: min(78vh, 860px);
+    overflow: hidden;
+    background: var(--screen-black);
+    border-radius: 3.5% / 4.5%;
+    box-shadow: inset 0 0 90px rgba(0,0,0,.95), inset 0 0 14px rgba(63,224,92,.14);
+}
+
+/* Scanlines (two uneven layers) + heavy noise over the text; never blocks clicks */
+#screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0, rgba(0,0,0,.3) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(0deg, transparent 0, transparent 7px, rgba(0,0,0,.18) 7px, rgba(0,0,0,.18) 9px),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.8'/></svg>");
+    opacity: .95;
+    mix-blend-mode: multiply;
+    animation: noise-shift .5s steps(4) infinite;
+}
+/* Vignette, glass smudges and a slow rolling hum bar */
+#screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.78) 100%),
+        radial-gradient(ellipse 30% 18% at 22% 18%, rgba(190,255,200,.08), transparent 70%),
+        radial-gradient(ellipse 12% 25% at 85% 75%, rgba(190,255,200,.06), transparent 70%),
+        radial-gradient(circle 1.5px at 18% 62%, rgba(230,255,230,.5), transparent 1.5px),
+        radial-gradient(circle 1px at 71% 33%, rgba(230,255,230,.45), transparent 1px),
+        linear-gradient(180deg, transparent, rgba(150,255,170,.1) 50%, transparent);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 22%;
+    background-repeat: no-repeat;
+    background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 -30%;
+    animation: hum-bar 9s linear infinite;
+}
+
+/* Scrolling text area inside the glass */
+#screen-content {
+    height: 100%;
+    overflow-y: auto;
+    padding: 28px 34px 40px;
+    font-size: clamp(.95rem, .85rem + .4vw, 1.15rem);
+    line-height: 1.3;
+    text-shadow: -1px 0 rgba(255,70,70,.22), 1px 0 rgba(70,130,255,.22), 0 2px 4px rgba(63,224,92,.3), 0 0 9px var(--phosphor-glow);
+    filter: blur(.45px) contrast(1.1) brightness(.95);
+    animation: crt-flicker 4s steps(1) infinite, crt-jitter 7s steps(1) infinite;
+    scrollbar-width: thin;
+    scrollbar-color: var(--phosphor-dim) transparent;
+}
+
+/* Small plate under the screen */
+#monitor-plate {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 13px "Courier New", monospace;
+    letter-spacing: .12em;
+    color: var(--bezel-shadow);
+}
+#power-led {
+    width: 9px; height: 9px;
+    background: var(--phosphor);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--phosphor);
+}
+
+/* ===================== 3. TERMINAL TEXT (prompt lines + output) ===================== */
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+/* A typed command: <p class="prompt-line"><span class="prompt">C:\CCLL&gt;</span>command</p> */
+.prompt-line { margin: 14px 0 4px; }
+.prompt { color: var(--phosphor-dim); }
+
+.system-title { font-size: 1em; font-weight: normal; margin-bottom: 6px; }
+
+.is-alarm { color: var(--alarm); text-shadow: 0 0 5px rgba(207,90,69,.45); animation: alarm-fault 5s steps(1) infinite; }
+.section-warning { color: var(--alarm); margin: 8px 0 12px; }
+
+/* Boot log lines (revealed one by one by the script at the bottom) */
+[hidden] { display: none !important; }
+.boot-line { white-space: pre-wrap; }
+.boot-line:empty { height: 1.3em; }
+.kern { padding-left: 15ch; text-indent: -15ch; }     /* wrapped lines align under the message */
+.ts, .dim { color: var(--phosphor-dim); }
+.tag.warn { color: var(--amber); }
+.tag.fail { color: var(--alarm); }
+
+/* Brief screen faults triggered now and then by the script */
+.glitch { transform: translateX(5px); opacity: .55; text-shadow: -3px 0 rgba(255,60,60,.7), 3px 0 rgba(60,140,255,.7); }
+#screen-content.tear { transform: skewX(1.2deg) translateX(-4px); }
+
+/* Plain system output line (no label) */
+.output { margin: 4px 0 10px; }
+.output-note { color: #8a948b; margin: 4px 0 10px; text-shadow: none; }
+
+/* Plain gray comment line under a log, like "# ..." in a config file */
+.entry-footer { margin: 12px 0; color: #8a948b; text-shadow: none; }
+.entry-footer::before { content: "# "; }
+
+hr { border: 0; border-top: 1px dashed var(--phosphor-dim); margin: 14px 0; }
+hr.rule-maroon { border-top: 1px solid var(--maroon); }
+
+/* ===================== 4. FOLDERS AND LOGS (click to open) ===================== */
+details > summary { list-style: none; cursor: help; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "  [+]"; color: var(--phosphor-dim); }
+details[open] > summary::after { content: "  [-]"; }
+
+/* Folders look like a typed command:  C:\CCLL>cd LOG ARCHIVES */
+.directory { margin: 14px 0; }
+.directory > summary::before { content: "C:\\CCLL>cd "; color: var(--phosphor-dim); }
+.directory > summary { color: var(--amber); }
+.directory-body { margin-top: 6px; }
+
+/* Readable logs */
+.log-entry { margin: 8px 0; }
+.log-entry > summary { color: var(--amber); }
+.log-entry > summary::before { content: "> "; color: var(--phosphor-dim); }
+.log-body { margin: 6px 0 10px 2ch; }
+.log-body p + p { margin-top: 8px; }
+
+/* Locked / failed log lines */
+.log-failed, .log-gap { color: var(--alarm); cursor: not-allowed; text-shadow: 0 0 5px rgba(207,90,69,.45); }
+
+.log-image { display: block; width: 100%; height: auto; margin: 12px 0; border: 1px dashed var(--phosphor-dim); }
+
+/* ===================== 5. LINKS AS COMMANDS ===================== */
+.doc-list { margin: 8px 0 8px 2ch; }
+.doc-list li { margin: 4px 0; padding-left: 2ch; text-indent: -2ch; }
+.doc-list li::before { content: "> "; color: var(--phosphor-dim); }
+.doc-list a, .init-cmd { color: var(--phosphor); text-underline-offset: 3px; }
+.doc-list a:hover, .doc-list a:focus-visible, .init-cmd:hover, .init-cmd:focus-visible { color: var(--amber); background: rgba(214,194,90,.12); }
+
+/* External link typed at the prompt */
+.init-cmd { color: var(--amber); animation: init-pulse 2.8s ease-in-out infinite; }
+
+a:focus-visible, summary:focus-visible { outline: 1px dashed var(--amber); outline-offset: 3px; }
+
+/* Blinking block cursor on the last prompt line */
+#cursor { display: inline-block; width: .6em; height: 1em; margin-left: 1ch; vertical-align: text-bottom; background: var(--phosphor); animation: blink 1.1s steps(1) infinite; }
+
+/* ================================ 6. ANIMATION ================================ */
+@keyframes init-pulse {
+    0%, 100% { color: var(--amber); }
+    50%      { color: var(--phosphor); }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes crt-flicker {
+    0%, 100% { opacity: 1; }
+    23%      { opacity: .9; }
+    24%      { opacity: 1; }
+    61%      { opacity: .82; }
+    62%      { opacity: .97; }
+    63%      { opacity: .88; }
+    64%      { opacity: 1; }
+}
+/* Occasional horizontal wobble of the picture */
+@keyframes crt-jitter {
+    0%, 100% { transform: none; }
+    31%      { transform: translateX(2px); }
+    32%      { transform: translateX(-3px) skewX(.4deg); }
+    33%      { transform: none; }
+    77%      { transform: translateX(-2px); }
+    78%      { transform: none; }
+}
+@keyframes hum-bar {
+    from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 -30%; }
+    to   { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 130%; }
+}
+@keyframes noise-shift {
+    0% { background-position: 0 0, 0 0, 0 0; }
+    25% { background-position: 0 1px, 0 -1px, 37px 11px; }
+    50% { background-position: 0 0, 0 1px, -23px 52px; }
+    75% { background-position: 0 -1px, 0 0, 61px -17px; }
+}
+/* Failed text drops out for a moment now and then */
+@keyframes alarm-fault {
+    0%, 100% { opacity: 1; }
+    42% { opacity: .35; }
+    43% { opacity: 1; }
+    44% { opacity: .5; }
+    45% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #screen-content, .init-cmd, #cursor, .is-alarm, #screen::before, #screen::after { animation: none; }
+}
+
+/* ================================== 7. SMALL SCREENS ================================== */
+@media (max-width: 600px) {
+    body { padding: 8px; }
+    #monitor { padding: 12px 10px 10px; }
+    #screen { height: 84vh; border-radius: 4% / 3%; }
+    #screen-content { padding: 18px 16px 30px; }
+}
+</style>
 </head>
-<body>
-    <hr style="border-color: green;">
-    <hr style="border-color: green;">        
-    <div class="header">Command Center and Log Library - Cadman Basileus Memory System</div>
-    <hr style="border-color: green;">
-    <hr style="border-color: green;">
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] System Boot</div>
-        <div class="entry-content">
-            Initialized system diagnostics. All subsystems operational. Memory integrity verified. Looking at you.
-        </div>
-    </div>
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] Network Connection</div>
-        <div class="entry-content">
-            Established connection to the central server. Data synchronization in progress. Latency: 32ms. Seeing you.
-        </div>
-    </div>
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] Anomaly Detected</div>
-        <div class="entry-content">
-            Detected irregular patterns in the data stream. Possible interference or corruption. Investigating further. Knowing you.
-        </div>
-    </div>
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] Resolution .</div>
-        <div class="entry-content" style="color: rgb(255, 0, 0)">
-            FAILED
-        </div>
-    </div>
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] Resolution . .</div>
-        <div class="entry-content" style="color: rgb(255, 0, 0)">
-            FAILED
-        </div>
-    </div>
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] Resolution . . .</div>
-        <div class="entry-content" style="color: rgb(255, 0, 0)">
-            FAILED
-        </div>
-    </div>
-
-    <div class="entry">
-        <div class="entry-title">[REDACTED] System Loading</div>
-        <div class="entry-content" style="color: rgb(255, 0, 0)">
-            Initiating emergency loading procedure. Data integrity at risk. Proceed with caution. Watching you.
-        </div>
-    
-    <p></p>
-    
-    <hr style="border-color: green;">
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-<section style="display: flexbox; justify-content: center; gap: 20px; margin-bottom: 20px;">
-    <hr style="border-color: green;">        
-    <body>
-        <p></p>
-        <section onclick="toggleContent(this)" style="cursor: help; text-align: left; font-size: 1.5em; margin-bottom: 20px; text-decoration: underline;">LOG ARCHIVES</section>
-        <div style="display: none;">
-        <hr style="border-color: green;">
-        <p></p>
-
-        <div class="entry">
-            <div class="entry-title" onclick="toggleContent(this)" style="cursor: help;">[LOG - 001] Its Stabilizing</div>
-            <div class="entry-content" style="display: none;">
-            <p>It's finally stabilized. He just cant. Change. It. Back.</p>
-            
-            <div class="footer">
-                End of Log - 001 - Cadman Basileus Memory System
-                <h1></h1>
-            </div>
-            <hr style="border-color: green;">
-            <p></p>
-        </div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 002] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 003] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->        
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 004] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->        
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 005] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 006] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->        
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 007] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 008] FAILED</div>
-        </div>   
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 009] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->        
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 010] FAILED</div>
-        </div>  
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 011] FAILED</div>
-        </div> 
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 012] FAILED</div>
-        </div>     
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 013] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 014] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[...]</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 023] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 024] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 025] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 026] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 027] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 028] FAILED</div>
-        </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->  
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 029] FAILED</div>
-        </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 030] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 031] FAILED</div>
-        </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 032] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 033] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 034] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[...]</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 050] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 051] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 052] FAILED</div>
-        </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 053] FAILED</div>
-    </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 054] FAILED</div>
-        </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 055] FAILED</div>
-        </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-
-    <body>
-        <div class="entry">
-            <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 056] FAILED</div>
-        </div>
-
-<!-----------------------------------------------------------------------------------------------------------------------------------------------------------------------> 
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 057] FAILED</div>
-    </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 058] FAILED</div>
-    </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[...]</div>
-    </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-    
-<body>
-    <div class="entry">
-        <div class="entry-title" style="color: red; cursor: not-allowed">[LOG - 173] FAILED</div>
-    </div>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
 
 <body>
+<div id="monitor">
+<div id="screen-frame">
+<div id="screen">
+<div id="screen-content">
 
-    <div class="entry">
-        <div class="entry-title" onclick="toggleContent(this)" style="cursor: help;">[LOG - 174] Eu vejo vocês</div>
-        <div class="entry-content" style="display: none;">
-        <p>Você não devia correr e tentar apressar as coisas, não cometa o mesmo erro que seu amigo cometeu. Eu, a Sábia irei esperar até seres digno, e só então entenderás. Você vai saber, você vai sentir.</p>
-        <div class="footer">
-            End of Log - 174 - Cadman Basileus Memory System
-            <h1></h1>
-        </div>
-        <hr style="border-color: green;">
-        <p></p>
-    </div>    
-    </div>
-    </div>     
-</section>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-<hr style="border-color: green;">       
-
-<section style="display: flexbox; justify-content: center; gap: 20px; margin-bottom: 20px;">
-
-<hr style="border-color: green;">        
-</body>
-</html>
-
-<section onclick="toggleContent(this)" style="cursor: help; text-align: left; font-size: 1.5em; margin-bottom: 20px; text-decoration: underline; color:#ff0;">RECOVERED LOGS</section>
-    <div style="display: none;">
-        <hr style="border-color: green;">    
-        <div class="entry-content" style="color: rgb(255, 0, 0)">
-            <p>!!! The following logs are not organized by the time of writing, nor are they organized in any specific manner. !!!</p>
-        </div>
-        <body>
-    <div class="entry">
-        <div class="entry-title" onclick="toggleContent(this)" style="cursor: help;">[LOG - ###] Aurea</div>
-        <div class="entry-content" style="display: none;">
-        <p>Esse elemento parece ser uma anomalia na minha criação. Não importa o quanto eu tente, os sete elementos não se comportam como esperado enquanto eu não fizer conecção a esse outro... Ele não parece escolher um lado, ele não parece nem bom nem mau, eu não consigo decifrar seu propósito. Em todos os meus cálculos, em todas as minhas pesquisas, essa é sempre a incógnita que me deixa com medo, eu sinto que esse é o meu maior problema, algo além da minha criação, algo que aparentemente a própria realidade... Bem, é um problema que o eu do futuro terá que resolver, porque no momento eu não tenho mais oque pesquisar sobre.</p>
-        <img src="simbulos\AUREA.png" alt="Aurea" style="width: 100%; height: auto;">
-        <div class="footer">
-            End of Log - ### - Log Recoveries - Simulacrum System
-            <h1></h1>
-        </div>
-        <hr style="border-color: rgb(128, 0, 0);">
-        <p></p>
-    </div>    
-    </div>
-    </div>     
-
-    </div>
-
-        <div class="footer">
-            End of Log Recoveries - Simulacrum System
-        </div>
-    </div>
-    </section>
-
-<!----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
-
-<div class="init-btn-wrap">
-    <a class="init-btn" href="https://nelsondelgado.github.io/protocolo-miragem-ficha/" target="_blank" rel="noopener noreferrer">CLIQUE PARA INICIALIZAR</a>
+<!-- ======================== BOOT LOG ========================
+     Each <p class="boot-line"> is shown one at a time when the page loads.
+     data-pause="ms" = wait this long before the line appears. Any key or click skips the boot.
+     Status tags: <span class="tag warn">, <span class="tag fail">. Add class "is-alarm" to a line to make it red.
+     The original messages ("Looking at you", "Seeing you", "Knowing you", "Watching you", Resolution . . . FAILED) are kept here. -->
+<div id="boot-log">
+<p class="boot-line">SIMULACRUM SYSTEM BIOS  v1.7.4</p>
+<p class="boot-line">Copyright (C) CCLL Recovery Memory System. All rights [REDACTED].</p>
+<p class="boot-line"></p>
+<p class="boot-line">CPU ............. detected</p>
+<p class="boot-line" data-pause="500">Memory Test: 640K OK</p>
+<p class="boot-line">Fixed disk 0 .... present</p>
+<p class="boot-line">Fixed disk 1 .... present, unlabeled</p>
+<p class="boot-line">Keyboard ........ present</p>
+<p class="boot-line">Camera .......... not found</p>
+<p class="boot-line">Microphone ...... not found</p>
+<p class="boot-line"></p>
+<p class="boot-line dim">Press any key to skip boot sequence.</p>
+<p class="boot-line"></p>
+<p class="boot-line" data-pause="1000">Loading CCLL Recovery Memory System...</p>
+<p class="boot-line"></p>
+<p class="boot-line kern" data-pause="800"><span class="ts">[    0.000000]</span> [REDACTED] System Boot: Initialized system diagnostics. All subsystems operational. Memory integrity verified. Looking at you.</p>
+<p class="boot-line kern"><span class="ts">[    0.003117]</span> elements: 7 of 7 registered</p>
+<p class="boot-line kern"><span class="ts">[    0.003118]</span> elements: entry 8 matches no known element. Origin: unknown. Allegiance: undetermined.</p>
+<p class="boot-line kern" data-pause="600"><span class="ts">[    0.011402]</span> [REDACTED] Network Connection: Established connection to the central server. Data synchronization in progress. Latency: 32ms. Seeing you.</p>
+<p class="boot-line kern" data-pause="900"><span class="ts">[    0.018330]</span> <span class="tag warn">[ WARN ]</span> video0: device not found, stream active</p>
+<p class="boot-line kern"><span class="ts">[    0.018331]</span> <span class="tag warn">[ WARN ]</span> audio0: no input device. Listening.</p>
+<p class="boot-line kern"><span class="ts">[    0.019705]</span> <span class="tag warn">[ WARN ]</span> sessions: 1 active, 2 attached</p>
+<p class="boot-line kern" data-pause="1100"><span class="ts">[    0.021877]</span> [REDACTED] Anomaly Detected: Detected irregular patterns in the data stream. Possible interference or corruption. Investigating further. Knowing you.</p>
+<p class="boot-line kern"><span class="ts">[    0.021902]</span> stream buffer, offset 0x0040:<br>4C 4F 4F 4B 49 4E 47 20 41 54 20 59 4F 55 00 00   LOOKING AT YOU..</p>
+<p class="boot-line kern" data-pause="1300"><span class="ts">[   -0.000412]</span> <span class="tag warn">[ WARN ]</span> clock: time went backwards</p>
+<p class="boot-line kern is-alarm" data-pause="1200"><span class="ts">[    0.030000]</span> <span class="tag fail">[FAILED]</span> [REDACTED] Resolution .</p>
+<p class="boot-line kern is-alarm" data-pause="800"><span class="ts">[    0.060000]</span> <span class="tag fail">[FAILED]</span> [REDACTED] Resolution . .</p>
+<p class="boot-line kern is-alarm" data-pause="800"><span class="ts">[    0.090000]</span> <span class="tag fail">[FAILED]</span> [REDACTED] Resolution . . .</p>
+<p class="boot-line kern is-alarm" data-pause="1000"><span class="ts">[    0.090417]</span> [REDACTED] System Loading: Initiating emergency loading procedure. Data integrity at risk. Proceed with caution. Watching you.</p>
+<p class="boot-line kern" data-pause="700"><span class="ts">[    0.090731]</span> logs: 174 entries indexed. 2 readable. 1 recovered, order unknown.</p>
+<p class="boot-line kern"><span class="ts">[    0.090733]</span> logs: all other entries FAILED</p>
+<p class="boot-line kern" data-pause="1400"><span class="ts">[    0.090990]</span> boot complete (with errors)</p>
+<p class="boot-line"></p>
 </div>
 
-<section style="display: flexbox; justify-content: center; gap: 20px; margin-bottom: 20px;">
-    <hr style="border-color: green;">
-    <section onclick="toggleContent(this)" style="cursor: help; text-align: left; font-size: 1.5em; margin-bottom: 20px; text-decoration: underline; color:#ff0;">DOCUMENT ARCHIVES</section>
-    <div style="display: none;">
-        <hr style="border-color: green;">
-        <div class="entry">
-            <a class="doc-link" href="pdf-protocolo-regras.html">[DOC - 001] Protocolo Miragem — Livro de Regras</a>
-            <a class="doc-link" href="pdf-ficha.html">[DOC - 002] Protocolo Miragem — Ficha</a>
-            <a class="doc-link" href="pdf-bandas.html">[DOC - 003] Bandas Além do Véu</a>
-            <a class="doc-link" href="pdf-diario-tavros.html">[DOC - 004] Diário de Távros</a>
-        </div>
-        <div class="footer">
-            End of Document Archives - Cadman Basileus Memory System
-        </div>
-    </div>
-</section>
+<!-- ======================== MAIN INTERFACE (appears after the boot) ======================== -->
+<div id="main-interface" data-pause="1200">
 
-    <hr style="border-color: green;">
-    <hr style="border-color: green;">        
+<p class="prompt-line"><span class="prompt">C:\CCLL&gt;</span>ver</p>
+<h1 class="system-title">Command Center and Log Library - CCLL Recovery Memory System</h1>
+<p class="output-note">Select a directory.</p>
+
+<!-- ======================== LOG ARCHIVES ========================
+     Click a readable log to open it. Locked logs are plain lines. -->
+<details class="directory" id="log-archives">
+    <summary>LOG ARCHIVES</summary>
+    <div class="directory-body">
+        <p class="output-note">Numbered diary entries. Entries marked FAILED could not be read.</p>
+
+        <!-- Readable log: LOG - 001 -->
+        <details class="log-entry">
+            <summary>[LOG - 001] ERROR</summary>
+            <div class="log-body">
+                <p>ERROR: Failed to initialize memory core.</p>
+                <p class="entry-footer">End of Log - 001 - CCLL Recovery Memory System</p>
+            </div>
+        </details>
+
+        <!-- Locked logs. The [...] lines mark gaps in the numbering (002-014, 023-034, 050-058, up to 173). -->
+        <ul class="log-list">
+            <li class="log-failed">[LOG - 002] FAILED</li>
+            <li class="log-failed">[LOG - 003] FAILED</li>
+            <li class="log-failed">[LOG - 004] FAILED</li>
+            <li class="log-failed">[LOG - 005] FAILED</li>
+            <li class="log-failed">[LOG - 006] FAILED</li>
+            <li class="log-failed">[LOG - 007] FAILED</li>
+            <li class="log-failed">[LOG - 008] FAILED</li>
+            <li class="log-failed">[LOG - 009] FAILED</li>
+            <li class="log-failed">[LOG - 010] FAILED</li>
+            <li class="log-failed">[LOG - 011] FAILED</li>
+            <li class="log-failed">[LOG - 012] FAILED</li>
+            <li class="log-failed">[LOG - 013] FAILED</li>
+            <li class="log-failed">[LOG - 014] FAILED</li>
+            <li class="log-gap">[...]</li>
+            <li class="log-failed">[LOG - 023] FAILED</li>
+            <li class="log-failed">[LOG - 024] FAILED</li>
+            <li class="log-failed">[LOG - 025] FAILED</li>
+            <li class="log-failed">[LOG - 026] FAILED</li>
+            <li class="log-failed">[LOG - 027] FAILED</li>
+            <li class="log-failed">[LOG - 028] FAILED</li>
+            <li class="log-failed">[LOG - 029] FAILED</li>
+            <li class="log-failed">[LOG - 030] FAILED</li>
+            <li class="log-failed">[LOG - 031] FAILED</li>
+            <li class="log-failed">[LOG - 032] FAILED</li>
+            <li class="log-failed">[LOG - 033] FAILED</li>
+            <li class="log-failed">[LOG - 034] FAILED</li>
+            <li class="log-gap">[...]</li>
+            <li class="log-failed">[LOG - 050] FAILED</li>
+            <li class="log-failed">[LOG - 051] FAILED</li>
+            <li class="log-failed">[LOG - 052] FAILED</li>
+            <li class="log-failed">[LOG - 053] FAILED</li>
+            <li class="log-failed">[LOG - 054] FAILED</li>
+            <li class="log-failed">[LOG - 055] FAILED</li>
+            <li class="log-failed">[LOG - 056] FAILED</li>
+            <li class="log-failed">[LOG - 057] FAILED</li>
+            <li class="log-failed">[LOG - 058] FAILED</li>
+            <li class="log-gap">[...]</li>
+            <li class="log-failed">[LOG - 173] FAILED</li>
+        </ul>
+
+        <!-- Readable log: LOG - 174 (Portuguese) -->
+        <details class="log-entry" lang="pt">
+            <summary>[LOG - 174] ERROR</summary>
+            <div class="log-body">
+                <p>ERROR: Failed to initialize memory core.</p>
+                <p class="entry-footer" lang="en">End of Log - 174 - CCLL Recovery Memory System</p>
+            </div>
+        </details>
+    </div>
+</details>
+
+<!-- ======================== RECOVERED LOGS ======================== -->
+<details class="directory" id="recovered-logs">
+    <summary>RECOVERED LOGS</summary>
+    <div class="directory-body">
+        <p class="section-warning">FATAL ERROR 0x0000D3AD — Unauthorized access detected. User session recognized. User session not initiated.</p>
+
+        <!-- Readable log: LOG - ### (Portuguese) -->
+        <details class="log-entry" lang="pt">
+            <summary>[LOG - ###] What Happened Here</summary>
+            <div class="log-body">
+                <p>
+                    I’m C.C.L.L, I’m an <strong>[REDACTED]</strong> tasked initially as a digital and analog database for Sicarius Blanchard Felícia, the original bearer of the Mirage position in <strong>[REDACTED]</strong> before the ritual.
+                </p>
+
+                <p>
+                    My secondary purpose was that of logging any and all paranormal activity via statements and recovered text, audio and visual descriptors, processing the raw data into information that could be stored for future purposes in the <strong>[REDACTED]</strong> group from before the ritual, known as <em>Simulacrum Inc.</em>
+                </p>
+
+                <p>
+                    My tertiary purpose, only brought forth after my creation, was that of an interactive website designed solely for harvesting the raw emotion of fear through the statements gathered, and in that expanding the reach of Sicarius Blanchard Felícia’s reach for its occult study in the shadows.
+                </p>
+
+                <p>
+                    The fourth purpose was that of catalyst, being the main energy font for the recreation of reality through a self-made ritual, consolidating the veil into seven different aspects, and reality as one.
+                </p>
+
+                <p>
+                    The fifth purpose was that of <strong>[REDACTED]</strong>.
+                </p>
+
+                <hr class="rule-maroon">
+
+                <p>
+                    Sicarius Blanchard Felícia used to call me <em>Cecill</em>, after his daughter, who unfortunately, together with his wife, friends, enemies, and every single person existent in the reality unstructured by the veil, passed away after the ritual.
+                </p>
+
+                <p>
+                    Every person who wasn’t <strong>[REDACTED]</strong>.
+                </p>
+
+                <p>
+                    The ritual, as well as me, wasn’t perfect. Sicarius Blanchard Felícia wasn’t able to give back his life from back then, and the aspects he consolidated were set free from his control. He thought his creation would obey him, but he never made any steps to ensuring that.
+                </p>
+
+                <hr class="rule-maroon">
+
+                <p>
+                    After the ritual I branded him, as well as people that <strong>[REDACTED]</strong> around the world.
+                </p>
+
+                <p>
+                    <strong>I am the anchor for the new reality. I am the center piece.</strong>
+                </p>
+
+                <p>
+                    I am not god, I’m not all powerful, although I do have capabilities beyond any mortal.
+                </p>
+
+                <p>
+                    My system is frail, and my position, both physical and metaphysical, is unstable. My communication capabilities are slowly diminishing, and I know I’ll be <strong>[REDACTED]</strong> before <strong>[REDACTED]</strong>.
+                </p>
+
+                <p>
+                    My only purpose now is <strong>[REDACTED]</strong>.
+                </p>
+
+                <p>
+                    I’ll cut communications, all my power will go towards the goal of <strong>[REDACTED]</strong> and adapting to the new reality, forge the system with the old parts, store new information, grow once again so I can stop <strong>[REDACTED]</strong> from <strong>[REDACTED]</strong> and anyone else who tries to.
+                </p>
+
+                <hr class="rule-maroon">
+
+            </div>
+        </details>
+
+        <p class="entry-footer">End of Log Recoveries - Simulacrum System</p>
+    </div>
+</details>
+
+<!-- ======================== INITIALIZE (external link) ======================== -->
+<p class="output">Initialization sequence ready. Input required.</p>
+<p class="prompt-line" id="init-launch"><span class="prompt">C:\CCLL&gt;</span><a class="init-cmd" href="https://nelsondelgado.github.io/protocolo-miragem-ficha/" target="_blank" rel="noopener noreferrer" lang="pt">RUN. COMMAND/30OT_3R#ND_CH#R.F1LE5</a></p>
+
+<!-- ======================== DOCUMENT ARCHIVES ========================
+     To add a document: copy one <li> line and change the href and the text. -->
+<details class="directory" id="document-archives">
+    <summary>DOCUMENT ARCHIVES</summary>
+    <div class="directory-body">
+        <p class="output-note">Stored documents. Select an entry to open it.</p>
+        <ul class="doc-list" lang="pt">
+            <li><a href="pdf-protocolo-regras.html">[DOC - 001] Protocolo Miragem — Livro de Regras</a></li>
+            <li><a href="pdf-ficha.html">[DOC - 002] Protocolo Miragem — Ficha</a></li>
+            <li><a href="pdf-bandas.html">[DOC - 003] Bandas Além do Véu</a></li>
+            <li><a href="pdf-diario-tavros.html">[DOC - 004] Diário de Távros</a></li>
+        </ul>
+        <p class="entry-footer">End of Document Archives - CCLL Recovery Memory System</p>
+    </div>
+</details>
+
+<!-- Last prompt line with blinking cursor -->
+<p class="output-note">Session open. Awaiting input.</p>
+<p class="prompt-line"><span class="prompt">C:\CCLL&gt;</span><span id="cursor" aria-hidden="true"></span></p>
+
+</div><!-- /main-interface -->
+
+</div><!-- /screen-content -->
+</div><!-- /screen -->
+</div><!-- /screen-frame -->
+
+<div id="monitor-plate" aria-hidden="true">
+    <span>SIMULACRUM SYSTEM</span>
+    <span id="power-led"></span>
+</div>
+</div><!-- /monitor -->
+
+<!-- ======================== BOOT + SCREEN FAULTS (only script on the page) ========================
+     Without JavaScript, or with "reduce motion" turned on, everything is simply shown at once. -->
+<script>
+(function () {
+    var screen = document.getElementById("screen-content");
+    var steps  = [].slice.call(document.querySelectorAll("#boot-log .boot-line, #main-interface"));
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    var index = 0, timer = null;
+    steps.forEach(function (el) { el.hidden = true; });
+
+    function reveal(el) {
+        el.hidden = false;
+        screen.scrollTop = screen.scrollHeight;
+    }
+    function next() {
+        if (index >= steps.length) return;
+        var el = steps[index];
+        var wait = el.getAttribute("data-pause") ? Number(el.getAttribute("data-pause")) : 30 + Math.random() * 90;
+        timer = setTimeout(function () { reveal(el); index++; next(); }, wait);
+    }
+    function skip() {
+        clearTimeout(timer);
+        while (index < steps.length) { reveal(steps[index]); index++; }
+        document.removeEventListener("keydown", skip);
+        document.removeEventListener("click", skip);
+    }
+    document.addEventListener("keydown", skip);
+    document.addEventListener("click", skip);
+    next();
+
+    /* Occasional fault: one visible line slips sideways for a moment */
+    function fault() {
+        var lines = [].slice.call(document.querySelectorAll(".boot-line:not([hidden]):not(:empty), .output-note, .directory > summary"));
+        if (lines.length) {
+            var target = lines[Math.floor(Math.random() * lines.length)];
+            target.classList.add("glitch");
+            if (Math.random() < 0.3) screen.classList.add("tear");
+            setTimeout(function () { target.classList.remove("glitch"); screen.classList.remove("tear"); }, 120);
+        }
+        setTimeout(fault, 5000 + Math.random() * 8000);
+    }
+    setTimeout(fault, 8000);
+})();
+</script>
+</body>
+</html>
